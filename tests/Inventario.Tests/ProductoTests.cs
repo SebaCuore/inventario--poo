@@ -113,4 +113,12 @@ public class ProductoTests
         Assert.True(producto.PuedeVenderse(Hoy));
     }
 
+    [Fact]
+    public void PrecioDeVenta_ProductoComun_EsSuPrecio()
+    {
+        var producto = new Producto("Leche", 1500m, 10);
+
+        Assert.Equal(1500m, producto.PrecioDeVenta(Hoy));
+    }
+
 }

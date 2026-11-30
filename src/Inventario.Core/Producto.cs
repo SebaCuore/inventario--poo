@@ -1,5 +1,3 @@
-using System.Runtime.CompilerServices;
-
 namespace Inventario.Core;
 
 public class Producto
@@ -46,5 +44,10 @@ public class Producto
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(cantidad);
 
         Stock += cantidad;
+    }
+
+    public virtual decimal PrecioDeVenta(DateOnly hoy)
+    {
+        return Precio;
     }
 }
