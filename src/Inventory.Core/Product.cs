@@ -19,7 +19,7 @@ public class Product
 
     public virtual bool CanBeSold(DateOnly today)
     {
-        return true;   
+        return true;
     }
 
     public void Sell(int quantity, DateOnly today)
