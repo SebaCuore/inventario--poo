@@ -1,32 +1,32 @@
-namespace Inventario.Core;
+namespace Inventory.Core;
 
-public class ProductoPerecedero : Producto
+public class PerishableProduct : Product
 {
-    private const int DiasParaDescuento = 3;
-    private const decimal FactorDescuento = 0.7m;
+    private const int DiscountThresholdDays = 3;
+    private const decimal DiscountFactor = 0.7m;
 
-    public DateOnly Vencimiento { get; }
+    public DateOnly ExpirationDate { get; }
 
-    public ProductoPerecedero(string nombre, decimal precio, int stock, DateOnly vencimiento)
-        : base(nombre, precio, stock)
+    public PerishableProduct(string name, decimal price, int stock, DateOnly expirationDate)
+        : base(name, price, stock)
     {
-        Vencimiento = vencimiento;
+        ExpirationDate = expirationDate;
     }
 
-    public override bool PuedeVenderse(DateOnly hoy)
+    public override bool CanBeSold(DateOnly today)
     {
-        return hoy <= Vencimiento;
+        return today <= ExpirationDate;
     }
 
-    public override decimal PrecioDeVenta(DateOnly hoy)
+    public override decimal SalePrice(DateOnly today)
     {
-        int diasHastaVencer = Vencimiento.DayNumber - hoy.DayNumber;
+        int daysUntilExpiration = ExpirationDate.DayNumber - today.DayNumber;
 
-        if (diasHastaVencer <= DiasParaDescuento)
+        if (daysUntilExpiration <= DiscountThresholdDays)
         {
-            return Precio * FactorDescuento;
+            return Price * DiscountFactor;
         }
 
-        return Precio;
+        return Price;
     }
 }

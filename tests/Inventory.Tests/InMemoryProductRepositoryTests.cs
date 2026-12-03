@@ -1,76 +1,76 @@
-using Inventario.Core;
+using Inventory.Core;
 
-namespace Inventario.Tests;
+namespace Inventory.Tests;
 
-public class RepositorioEnMemoriaTests
+public class InMemoryProductRepositoryTests
 {
-    private readonly IRepositorioProductos repositorio = new RepositorioEnMemoria();
+    private readonly IProductRepository repository = new InMemoryProductRepository();
 
     [Fact]
-    public void ObtenerTodos_RepositorioVacio_DevuelveListaVacia()
+    public void GetAll_EmptyRepository_ReturnsEmptyList()
     {
-        Assert.Empty(repositorio.ObtenerTodos());
+        Assert.Empty(repository.GetAll());
     }
 
     [Fact]
-    public void Agregar_ProductoNuevo_LoGuarda()
+    public void Add_NewProduct_StoresIt()
     {
-        var leche = new Producto("Leche", 1500m, 10);
+        var milk = new Product("Milk", 1500m, 10);
 
-        repositorio.Agregar(leche);
+        repository.Add(milk);
 
-        Assert.Same(leche, Assert.Single(repositorio.ObtenerTodos()));
+        Assert.Same(milk, Assert.Single(repository.GetAll()));
     }
 
     [Fact]
-    public void Agregar_NombreRepetidoSinImportarMayusculas_LanzaInvalidOperationException()
+    public void Add_DuplicateNameIgnoringCase_ThrowsInvalidOperationException()
     {
-        repositorio.Agregar(new Producto("Leche", 1500m, 10));
+        repository.Add(new Product("Milk", 1500m, 10));
 
-        Assert.Throws<InvalidOperationException>(() => repositorio.Agregar(new Producto("leche", 900m, 5)));
-        Assert.Single(repositorio.ObtenerTodos());
+        Assert.Throws<InvalidOperationException>(() => repository.Add(new Product("milk", 900m, 5)));
+        Assert.Single(repository.GetAll());
     }
 
     [Fact]
-    public void Agregar_Null_LanzaArgumentNullException()
+    public void Add_Null_ThrowsArgumentNullException()
     {
-        Assert.Throws<ArgumentNullException>(() => repositorio.Agregar(null!));
+        Assert.Throws<ArgumentNullException>(() => repository.Add(null!));
     }
 
     [Fact]
-    public void BuscarPorNombre_ExistenteSinImportarMayusculas_LoDevuelve()
+    public void FindByName_ExistingIgnoringCase_ReturnsIt()
     {
-        var leche = new Producto("Leche", 1500m, 10);
-        repositorio.Agregar(leche);
+        var milk = new Product("Milk", 1500m, 10);
+        repository.Add(milk);
 
-        Assert.Same(leche, repositorio.BuscarPorNombre("LECHE"));
+        Assert.Same(milk, repository.FindByName("MILK"));
     }
 
     [Fact]
-    public void BuscarPorNombre_Inexistente_DevuelveNull()
+    public void FindByName_NonExistent_ReturnsNull()
     {
-        Assert.Null(repositorio.BuscarPorNombre("Leche"));
+        Assert.Null(repository.FindByName("Milk"));
     }
 
         [Fact]
-    public void Eliminar_Existente_DevuelveTrueYLoQuita()
+    public void Remove_Existing_ReturnsTrueAndRemovesIt()
     {
-        repositorio.Agregar(new Producto("Leche", 1500m, 10));
+        repository.Add(new Product("Milk", 1500m, 10));
 
-        bool eliminado = repositorio.Eliminar("Leche");
+        bool removed = repository.Remove("Milk");
 
-        Assert.True(eliminado);
-        Assert.Empty(repositorio.ObtenerTodos());
+        Assert.True(removed);
+        Assert.Empty(repository.GetAll());
     }
 
     [Fact]
-    public void Eliminar_Inexistente_DevuelveFalse()
+    public void Remove_NonExistent_ReturnsFalse()
     {
-        repositorio.Agregar(new Producto("Pan", 800m, 20));
+        repository.Add(new Product("Bread", 800m, 20));
 
-        bool eliminado = repositorio.Eliminar("Leche");
+        bool removed = repository.Remove("Milk");
 
-        Assert.False(eliminado);
-        Assert.NotNull(repositorio.BuscarPorNombre("Pan"));
+        Assert.False(removed);
+        Assert.NotNull(repository.FindByName("Bread"));
     }
 }

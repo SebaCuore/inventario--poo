@@ -1,114 +1,114 @@
 ﻿using System.Globalization;
 using System.Text;
-using Inventario.Core;
+using Inventory.Core;
 
-namespace Inventario.Consola;
+namespace Inventory.ConsoleApp;
 
 class Program
 {
-    private static readonly IRepositorioProductos repositorio = new RepositorioEnMemoria();
+    private static readonly IProductRepository repository = new InMemoryProductRepository();
 
-    private static DateOnly Hoy => DateOnly.FromDateTime(DateTime.Today);
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
 
     static void Main()
     {
         Console.OutputEncoding = Encoding.UTF8;
-        bool salir = false;
+        bool exit = false;
 
-        while (!salir)
+        while (!exit)
         {
-            MostrarMenu();
+            ShowMenu();
 
-            switch (Entrada.LeerLinea())
+            switch (ConsoleInput.ReadLine())
             {
                 case "1":
-                    AgregarProducto();
+                    AddProduct();
                     break;
                 case "2":
-                    ActualizarStock();
+                    UpdateStock();
                     break;
                 case "3":
-                    MostrarProductos();
+                    ShowProducts();
                     break;
                 case "4":
-                    EliminarProducto();
+                    RemoveProduct();
                     break;
                 case "5":
-                    salir = true;
+                    exit = true;
                     break;
                 default:
-                    Console.WriteLine("Opción inválida. Elegí un número del 1 al 5.");
+                    Console.WriteLine("Invalid option. Choose a number from 1 to 5.");
                     break;
             }
         }
     }
 
-    static void MostrarMenu()
+    static void ShowMenu()
     {
         Console.WriteLine();
-        Console.WriteLine("=== GESTIÓN DE INVENTARIO ===");
-        Console.WriteLine("1. Agregar producto");
-        Console.WriteLine("2. Actualizar stock");
-        Console.WriteLine("3. Ver todos los productos");
-        Console.WriteLine("4. Eliminar producto");
-        Console.WriteLine("5. Salir");
-        Console.Write("Elegí una opción: ");
+        Console.WriteLine("=== INVENTORY MANAGEMENT ===");
+        Console.WriteLine("1. Add product");
+        Console.WriteLine("2. Update stock");
+        Console.WriteLine("3. View all products");
+        Console.WriteLine("4. Remove product");
+        Console.WriteLine("5. Exit");
+        Console.Write("Choose an option: ");
     }
 
-    static void AgregarProducto()
+    static void AddProduct()
     {
-        string nombre = Entrada.LeerTexto("Nombre: ");
+        string name = ConsoleInput.ReadText("Name: ");
 
-        if (repositorio.BuscarPorNombre(nombre) != null)
+        if (repository.FindByName(name) != null)
         {
-            Console.WriteLine($"Ya existe un producto llamado \"{nombre}\".");
+            Console.WriteLine($"A product named \"{name}\" already exists.");
             return;
         }
 
-        decimal precio = Entrada.LeerDecimal("Precio: ");
-        int stock = Entrada.LeerEntero("Stock inicial: ", 0);
+        decimal price = ConsoleInput.ReadDecimal("Price: ");
+        int stock = ConsoleInput.ReadInteger("Initial stock: ", 0);
 
-        Producto producto = Entrada.LeerSiNo("¿Es perecedero?")
-            ? new ProductoPerecedero(nombre, precio, stock, Entrada.LeerFecha("Fecha de vencimiento (dd/mm/aaaa): "))
-            : new Producto(nombre, precio, stock);
+        Product product = ConsoleInput.ReadYesNo("Is it perishable?")
+            ? new PerishableProduct(name, price, stock, ConsoleInput.ReadDate("Expiration date (dd/mm/yyyy): "))
+            : new Product(name, price, stock);
 
-        repositorio.Agregar(producto);
-        Console.WriteLine($"Producto \"{producto.Nombre}\" agregado.");
+        repository.Add(product);
+        Console.WriteLine($"Product \"{product.Name}\" added.");
     }
 
-    static void ActualizarStock()
+    static void UpdateStock()
     {
-        Producto? producto = PedirProductoExistente();
-        if (producto == null)
+        Product? product = PromptForExistingProduct();
+        if (product == null)
         {
             return;
         }
 
-        Console.WriteLine($"Stock actual de {producto.Nombre}: {producto.Stock}");
-        Console.Write("1. Venta  2. Reposición: ");
+        Console.WriteLine($"Current stock of {product.Name}: {product.Stock}");
+        Console.Write("1. Sale  2. Restock: ");
 
-        switch (Entrada.LeerLinea())
+        switch (ConsoleInput.ReadLine())
         {
             case "1":
-                RegistrarVenta(producto);
+                RegisterSale(product);
                 break;
             case "2":
-                RegistrarReposicion(producto);
+                RegisterRestock(product);
                 break;
             default:
-                Console.WriteLine("Tipo inválido. Elegí 1 o 2.");
+                Console.WriteLine("Invalid type. Choose 1 or 2.");
                 break;
         }
     }
 
-    static void RegistrarVenta(Producto producto)
+    static void RegisterSale(Product product)
     {
-        int cantidad = Entrada.LeerEntero("Cantidad vendida: ", 1);
-        DateOnly hoy = Hoy;
+        int quantity = ConsoleInput.ReadInteger("Quantity sold: ", 1);
+        DateOnly today = Today;
 
         try
         {
-            producto.Vender(cantidad, hoy);
+            product.Sell(quantity, today);
         }
         catch (InvalidOperationException error)
         {
@@ -116,82 +116,82 @@ class Program
             return;
         }
 
-        decimal precioUnitario = producto.PrecioDeVenta(hoy);
-        Console.WriteLine($"Venta registrada: {cantidad} x ${precioUnitario:N2} = ${precioUnitario * cantidad:N2}. Stock actual: {producto.Stock}");
+        decimal unitPrice = product.SalePrice(today);
+        Console.WriteLine($"Sale registered: {quantity} x ${unitPrice:N2} = ${unitPrice * quantity:N2}. Current stock: {product.Stock}");
     }
 
-    static void RegistrarReposicion(Producto producto)
+    static void RegisterRestock(Product product)
     {
-        int cantidad = Entrada.LeerEntero("Cantidad repuesta: ", 1);
+        int quantity = ConsoleInput.ReadInteger("Quantity restocked: ", 1);
 
-        producto.Reponer(cantidad);
-        Console.WriteLine($"Reposición registrada. Stock actual: {producto.Stock}");
+        product.Restock(quantity);
+        Console.WriteLine($"Restock registered. Current stock: {product.Stock}");
     }
 
-    static void MostrarProductos()
+    static void ShowProducts()
     {
-        IReadOnlyList<Producto> productos = repositorio.ObtenerTodos();
+        IReadOnlyList<Product> products = repository.GetAll();
 
-        if (productos.Count == 0)
+        if (products.Count == 0)
         {
-            Console.WriteLine("El inventario está vacío.");
+            Console.WriteLine("The inventory is empty.");
             return;
         }
 
-        DateOnly hoy = Hoy;
+        DateOnly today = Today;
         Console.WriteLine();
-        Console.WriteLine($"{"N°",-3} {"Nombre",-20} {"Precio hoy",12} {"Stock",6} {"Vence",-10} Estado");
+        Console.WriteLine($"{"No.",-3} {"Name",-20} {"Price today",12} {"Stock",6} {"Expires",-10} Status");
 
-        for (int i = 0; i < productos.Count; i++)
+        for (int i = 0; i < products.Count; i++)
         {
-            Producto producto = productos[i];
-            string vence = producto is ProductoPerecedero perecedero
-                ? perecedero.Vencimiento.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)
+            Product product = products[i];
+            string expires = product is PerishableProduct perishable
+                ? perishable.ExpirationDate.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)
                 : "-";
 
-            Console.WriteLine($"{i + 1,-3} {producto.Nombre,-20} {producto.PrecioDeVenta(hoy),12:N2} {producto.Stock,6} {vence,-10} {Estado(producto, hoy)}");
+            Console.WriteLine($"{i + 1,-3} {product.Name,-20} {product.SalePrice(today),12:N2} {product.Stock,6} {expires,-10} {GetStatus(product, today)}");
         }
     }
 
-    static string Estado(Producto producto, DateOnly hoy)
+    static string GetStatus(Product product, DateOnly today)
     {
-        if (!producto.PuedeVenderse(hoy))
+        if (!product.CanBeSold(today))
         {
-            return "VENCIDO";
+            return "EXPIRED";
         }
 
-        if (producto.PrecioDeVenta(hoy) < producto.Precio)
+        if (product.SalePrice(today) < product.Price)
         {
-            return "Con descuento";
+            return "Discounted";
         }
 
         return "";
     }
 
-    static void EliminarProducto()
+    static void RemoveProduct()
     {
-        string nombre = Entrada.LeerTexto("Nombre del producto a eliminar: ");
+        string name = ConsoleInput.ReadText("Name of the product to remove: ");
 
-        if (repositorio.Eliminar(nombre))
+        if (repository.Remove(name))
         {
-            Console.WriteLine($"Producto \"{nombre}\" eliminado.");
+            Console.WriteLine($"Product \"{name}\" removed.");
         }
         else
         {
-            Console.WriteLine($"No existe un producto llamado \"{nombre}\".");
+            Console.WriteLine($"There is no product named \"{name}\".");
         }
     }
 
-    static Producto? PedirProductoExistente()
+    static Product? PromptForExistingProduct()
     {
-        string nombre = Entrada.LeerTexto("Nombre del producto: ");
-        Producto? producto = repositorio.BuscarPorNombre(nombre);
+        string name = ConsoleInput.ReadText("Name of the product: ");
+        Product? product = repository.FindByName(name);
 
-        if (producto == null)
+        if (product == null)
         {
-            Console.WriteLine($"No existe un producto llamado \"{nombre}\".");
+            Console.WriteLine($"There is no product named \"{name}\".");
         }
 
-        return producto;
+        return product;
     }
 }

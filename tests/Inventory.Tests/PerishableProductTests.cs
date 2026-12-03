@@ -1,64 +1,64 @@
-using Inventario.Core;
+using Inventory.Core;
 
-namespace Inventario.Tests;
+namespace Inventory.Tests;
 
-public class ProductoPerecederoTests
+public class PerishableProductTests
 {
-    private static readonly DateOnly Hoy = new(2026, 12, 1);
+    private static readonly DateOnly Today = new(2026, 12, 1);
 
-    private static ProductoPerecedero CrearYogur(DateOnly vencimiento) =>
-        new("Yogur", 1500m, 10, vencimiento);
+    private static PerishableProduct CreateYogurt(DateOnly expirationDate) =>
+        new("Yogurt", 1500m, 10, expirationDate);
 
     [Fact]
-    public void Constructor_GuardaElVencimiento()
+    public void Constructor_StoresExpirationDate()
     {
-        var yogur = CrearYogur(new DateOnly(2026, 12, 10));
+        var yogurt = CreateYogurt(new DateOnly(2026, 12, 10));
 
-        Assert.Equal(new DateOnly(2026, 12, 10), yogur.Vencimiento);
+        Assert.Equal(new DateOnly(2026, 12, 10), yogurt.ExpirationDate);
     }
 
     [Fact]
-    public void Constructor_PrecioInvalido_LanzaArgumentOutOfRangeException()
+    public void Constructor_InvalidPrice_ThrowsArgumentOutOfRangeException()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ProductoPerecedero("Yogur", 0m, 10, Hoy));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new PerishableProduct("Yogurt", 0m, 10, Today));
     }
 
     [Theory]
     [InlineData(5, true)]
     [InlineData(0, true)]
     [InlineData(-1, false)]
-    public void PuedeVenderse_SegunDiasHastaVencer(int diasHastaVencer, bool esperado)
+    public void CanBeSold_DependsOnDaysUntilExpiration(int daysUntilExpiration, bool expected)
     {
-        var yogur = CrearYogur(Hoy.AddDays(diasHastaVencer));
+        var yogurt = CreateYogurt(Today.AddDays(daysUntilExpiration));
 
-        Assert.Equal(esperado, yogur.PuedeVenderse(Hoy));
+        Assert.Equal(expected, yogurt.CanBeSold(Today));
     }
 
     [Fact]
-    public void Vender_Vencido_LanzaInvalidOperationExceptionYNoCambiaElStock()
+    public void Sell_Expired_ThrowsInvalidOperationExceptionAndKeepsStock()
     {
-        var yogur = CrearYogur(Hoy.AddDays(-1));
+        var yogurt = CreateYogurt(Today.AddDays(-1));
 
-        Assert.Throws<InvalidOperationException>(() => yogur.Vender(1, Hoy));
-        Assert.Equal(10, yogur.Stock);
+        Assert.Throws<InvalidOperationException>(() => yogurt.Sell(1, Today));
+        Assert.Equal(10, yogurt.Stock);
     }
 
     [Theory]
     [InlineData(4, 1500)]
     [InlineData(3, 1050)]
     [InlineData(0, 1050)]
-    public void PrecioDeVenta_SegunDiasHastaVencer(int diasHastaVencer, int precioEsperado)
+    public void SalePrice_DependsOnDaysUntilExpiration(int daysUntilExpiration, int expectedPrice)
     {
-        var yogur = CrearYogur(Hoy.AddDays(diasHastaVencer));
+        var yogurt = CreateYogurt(Today.AddDays(daysUntilExpiration));
 
-        Assert.Equal((decimal)precioEsperado, yogur.PrecioDeVenta(Hoy));
+        Assert.Equal((decimal)expectedPrice, yogurt.SalePrice(Today));
     }
 
     [Fact]
-    public void GuardadoComoProducto_UsaLasReglasDelPerecedero()
+    public void StoredAsProduct_UsesPerishableRules()
     {
-        Producto producto = CrearYogur(Hoy.AddDays(-1));
+        Product product = CreateYogurt(Today.AddDays(-1));
 
-        Assert.False(producto.PuedeVenderse(Hoy));
+        Assert.False(product.CanBeSold(Today));
     }
 }

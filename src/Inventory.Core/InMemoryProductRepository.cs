@@ -1,49 +1,49 @@
-namespace Inventario.Core;
+namespace Inventory.Core;
 
-public class RepositorioEnMemoria : IRepositorioProductos
+public class InMemoryProductRepository : IProductRepository
 {
-    private readonly List<Producto> productos = new();
+    private readonly List<Product> products = new();
 
-    public void Agregar(Producto producto)
+    public void Add(Product product)
     {
-        ArgumentNullException.ThrowIfNull(producto);
+        ArgumentNullException.ThrowIfNull(product);
 
-        if (BuscarPorNombre(producto.Nombre) != null)
+        if (FindByName(product.Name) != null)
         {
-            throw new InvalidOperationException($"Ya existe un producto llamado \"{producto.Nombre}\".");
+            throw new InvalidOperationException($"A product named \"{product.Name}\" already exists.");
         }
 
-        productos.Add(producto);
+        products.Add(product);
     }
 
-    public Producto? BuscarPorNombre(string nombre)
+    public Product? FindByName(string name)
     {
-        foreach (Producto producto in productos)
+        foreach (Product product in products)
         {
-            if (string.Equals(producto.Nombre, nombre, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(product.Name, name, StringComparison.OrdinalIgnoreCase))
             {
-                return producto;
+                return product;
             }
         }
 
         return null;
     }
 
-    public IReadOnlyList<Producto> ObtenerTodos()
+    public IReadOnlyList<Product> GetAll()
     {
-        return productos.AsReadOnly();
+        return products.AsReadOnly();
     }
 
-    public bool Eliminar(string nombre)
+    public bool Remove(string name)
     {
-        Producto? producto = BuscarPorNombre(nombre);
+        Product? product = FindByName(name);
 
-        if (producto == null)
+        if (product == null)
         {
             return false;
         }
 
-        productos.Remove(producto);
+        products.Remove(product);
         return true;
     }
 }

@@ -1,53 +1,53 @@
-namespace Inventario.Core;
+namespace Inventory.Core;
 
-public class Producto
+public class Product
 {
-    public string Nombre { get; }
-    public decimal Precio { get; }
+    public string Name { get; }
+    public decimal Price { get; }
     public int Stock { get; private set; }
 
-    public Producto(string nombre, decimal precio, int stock)
+    public Product(string name, decimal price, int stock)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(nombre);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(precio);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(price);
         ArgumentOutOfRangeException.ThrowIfNegative(stock);
 
-        Nombre = nombre.Trim();
-        Precio = precio;
+        Name = name.Trim();
+        Price = price;
         Stock = stock;
     }
 
-    public virtual bool PuedeVenderse(DateOnly hoy)
+    public virtual bool CanBeSold(DateOnly today)
     {
         return true;   
     }
 
-    public void Vender(int cantidad, DateOnly hoy)
+    public void Sell(int quantity, DateOnly today)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(cantidad);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
 
-        if (!PuedeVenderse(hoy))
+        if (!CanBeSold(today))
         {
-            throw new InvalidOperationException($"\"{Nombre}\" no se puede vender.");
+            throw new InvalidOperationException($"\"{Name}\" cannot be sold.");
         }
 
-        if (cantidad > Stock)
+        if (quantity > Stock)
         {
-            throw new InvalidOperationException($"Stock insuficiente: hay {Stock} unidades de \"{Nombre}\".");
+            throw new InvalidOperationException($"Insufficient stock: {Stock} units of \"{Name}\".");
         }
 
-        Stock -= cantidad;
+        Stock -= quantity;
     }
 
-    public void Reponer(int cantidad)
+    public void Restock(int quantity)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(cantidad);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
 
-        Stock += cantidad;
+        Stock += quantity;
     }
 
-    public virtual decimal PrecioDeVenta(DateOnly hoy)
+    public virtual decimal SalePrice(DateOnly today)
     {
-        return Precio;
+        return Price;
     }
 }

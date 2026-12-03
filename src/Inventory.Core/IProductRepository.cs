@@ -1,9 +1,9 @@
-namespace Inventario.Core;
+namespace Inventory.Core;
 
-public interface IRepositorioProductos
+public interface IProductRepository
 {
-    void Agregar(Producto producto);
-    Producto? BuscarPorNombre(string nombre);
-    IReadOnlyList<Producto> ObtenerTodos();
-    bool Eliminar(string nombre);
+    void Add(Product product);
+    Product? FindByName(string name);
+    IReadOnlyList<Product> GetAll();
+    bool Remove(string name);
 }

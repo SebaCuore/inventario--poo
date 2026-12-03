@@ -1,124 +1,124 @@
-using Inventario.Core;
+using Inventory.Core;
 
-namespace Inventario.Tests;
+namespace Inventory.Tests;
 
-public class ProductoTests
+public class ProductTests
 {
     [Fact]
-    public void Constructor_ConDatosValidos_GuardaLosDatos()
+    public void Constructor_WithValidData_StoresData()
     {
-        var producto = new Producto("Leche", 1500m, 10);
+        var product = new Product("Milk", 1500m, 10);
 
-        Assert.Equal("Leche", producto.Nombre);
-        Assert.Equal(1500m, producto.Precio);
-        Assert.Equal(10, producto.Stock);
+        Assert.Equal("Milk", product.Name);
+        Assert.Equal(1500m, product.Price);
+        Assert.Equal(10, product.Stock);
     }
 
     [Fact]
-    public void Constructor_NombreConEspacios_LosQuita()
+    public void Constructor_NameWithSpaces_TrimsThem()
     {
-        var producto = new Producto("  Leche  ", 1500m, 10);
+        var product = new Product("  Milk  ", 1500m, 10);
 
-        Assert.Equal("Leche", producto.Nombre);
+        Assert.Equal("Milk", product.Name);
     }
 
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
-    public void Constructor_NombreVacio_LanzaArgumentException(string nombre)
+    public void Constructor_EmptyName_ThrowsArgumentException(string name)
     {
-        Assert.Throws<ArgumentException>(() => new Producto(nombre, 1500m, 10));
+        Assert.Throws<ArgumentException>(() => new Product(name, 1500m, 10));
     }
 
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    public void Constructor_PrecioNoPositivo_LanzaArgumentOutOfRangeException(int precio)
+    public void Constructor_NonPositivePrice_ThrowsArgumentOutOfRangeException(int price)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new Producto("Leche", precio, 10));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Product("Milk", price, 10));
     }
 
     [Fact]
-    public void Constructor_StockNegativo_LanzaArgumentOutOfRangeException()
+    public void Constructor_NegativeStock_ThrowsArgumentOutOfRangeException()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new Producto("Leche", 1500m, -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Product("Milk", 1500m, -1));
     }
 
-    private static readonly DateOnly Hoy = new(2026, 12, 1);
+    private static readonly DateOnly Today = new(2026, 12, 1);
 
     [Fact]
-    public void Vender_ConStockSuficiente_RestaElStock()
+    public void Sell_WithEnoughStock_SubtractsStock()
     {
-        var producto = new Producto("Leche", 1500m, 10);
+        var product = new Product("Milk", 1500m, 10);
 
-        producto.Vender(3, Hoy);
+        product.Sell(3, Today);
 
-        Assert.Equal(7, producto.Stock);
-    }
-
-    [Fact]
-    public void Vender_TodoElStock_LoDejaEnCero()
-    {
-        var producto = new Producto("Leche", 1500m, 10);
-
-        producto.Vender(10, Hoy);
-
-        Assert.Equal(0, producto.Stock);
+        Assert.Equal(7, product.Stock);
     }
 
     [Fact]
-    public void Vender_MasQueElStock_LanzaInvalidOperationExceptionYNoCambiaElStock()
+    public void Sell_AllStock_LeavesZero()
     {
-        var producto = new Producto("Leche", 1500m, 10);
+        var product = new Product("Milk", 1500m, 10);
 
-        Assert.Throws<InvalidOperationException>(() => producto.Vender(11, Hoy));
-        Assert.Equal(10, producto.Stock);
+        product.Sell(10, Today);
+
+        Assert.Equal(0, product.Stock);
+    }
+
+    [Fact]
+    public void Sell_MoreThanStock_ThrowsInvalidOperationExceptionAndKeepsStock()
+    {
+        var product = new Product("Milk", 1500m, 10);
+
+        Assert.Throws<InvalidOperationException>(() => product.Sell(11, Today));
+        Assert.Equal(10, product.Stock);
     }
 
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    public void Vender_CantidadNoPositiva_LanzaArgumentOutOfRangeException(int cantidad)
+    public void Sell_NonPositiveQuantity_ThrowsArgumentOutOfRangeException(int quantity)
     {
-        var producto = new Producto("Leche", 1500m, 10);
+        var product = new Product("Milk", 1500m, 10);
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => producto.Vender(cantidad, Hoy));
+        Assert.Throws<ArgumentOutOfRangeException>(() => product.Sell(quantity, Today));
     }
 
     [Fact]
-    public void Reponer_SumaElStock()
+    public void Restock_AddsToStock()
     {
-        var producto = new Producto("Leche", 1500m, 10);
+        var product = new Product("Milk", 1500m, 10);
 
-        producto.Reponer(5);
+        product.Restock(5);
 
-        Assert.Equal(15, producto.Stock);
+        Assert.Equal(15, product.Stock);
     }
 
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    public void Reponer_CantidadNoPositiva_LanzaArgumentOutOfRangeException(int cantidad)
+    public void Restock_NonPositiveQuantity_ThrowsArgumentOutOfRangeException(int quantity)
     {
-        var producto = new Producto("Leche", 1500m, 10);
+        var product = new Product("Milk", 1500m, 10);
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => producto.Reponer(cantidad));
+        Assert.Throws<ArgumentOutOfRangeException>(() => product.Restock(quantity));
     }
 
     [Fact]
-    public void PuedeVenderse_ProductoComun_SiempreEsTrue()
+    public void CanBeSold_RegularProduct_IsAlwaysTrue()
     {
-        var producto = new Producto("Leche", 1500m, 10);
+        var product = new Product("Milk", 1500m, 10);
 
-        Assert.True(producto.PuedeVenderse(Hoy));
+        Assert.True(product.CanBeSold(Today));
     }
 
     [Fact]
-    public void PrecioDeVenta_ProductoComun_EsSuPrecio()
+    public void SalePrice_RegularProduct_IsItsPrice()
     {
-        var producto = new Producto("Leche", 1500m, 10);
+        var product = new Product("Milk", 1500m, 10);
 
-        Assert.Equal(1500m, producto.PrecioDeVenta(Hoy));
+        Assert.Equal(1500m, product.SalePrice(Today));
     }
 
 }

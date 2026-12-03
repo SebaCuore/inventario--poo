@@ -1,92 +1,92 @@
 using System.Globalization;
 
-namespace Inventario.Consola;
+namespace Inventory.ConsoleApp;
 
-static class Entrada
+static class ConsoleInput
 {
-    public static string LeerTexto(string mensaje)
+    public static string ReadText(string prompt)
     {
         while (true)
         {
-            Console.Write(mensaje);
-            string texto = LeerLinea();
+            Console.Write(prompt);
+            string text = ReadLine();
 
-            if (texto != "")
+            if (text != "")
             {
-                return texto;
+                return text;
             }
 
-            Console.WriteLine("El valor no puede estar vacío.");
+            Console.WriteLine("The value cannot be empty.");
         }
     }
 
-    public static decimal LeerDecimal(string mensaje)
+    public static decimal ReadDecimal(string prompt)
     {
         while (true)
         {
-            Console.Write(mensaje);
+            Console.Write(prompt);
 
-            if (decimal.TryParse(LeerLinea(), out decimal valor) && valor > 0)
+            if (decimal.TryParse(ReadLine(), out decimal value) && value > 0)
             {
-                return valor;
+                return value;
             }
 
-            Console.WriteLine("Ingresá un número mayor que 0.");
+            Console.WriteLine("Enter a number greater than 0.");
         }
     }
 
-    public static int LeerEntero(string mensaje, int minimo)
+    public static int ReadInteger(string prompt, int min)
     {
         while (true)
         {
-            Console.Write(mensaje);
+            Console.Write(prompt);
 
-            if (int.TryParse(LeerLinea(), out int valor) && valor >= minimo)
+            if (int.TryParse(ReadLine(), out int value) && value >= min)
             {
-                return valor;
+                return value;
             }
 
-            Console.WriteLine($"Ingresá un número entero mayor o igual a {minimo}.");
+            Console.WriteLine($"Enter a whole number greater than or equal to {min}.");
         }
     }
 
-    public static DateOnly LeerFecha(string mensaje)
+    public static DateOnly ReadDate(string prompt)
     {
         while (true)
         {
-            Console.Write(mensaje);
+            Console.Write(prompt);
 
-            if (DateOnly.TryParseExact(LeerLinea(), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly fecha))
+            if (DateOnly.TryParseExact(ReadLine(), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly date))
             {
-                return fecha;
+                return date;
             }
 
-            Console.WriteLine("Ingresá una fecha con el formato dd/mm/aaaa, por ejemplo 15/12/2026.");
+            Console.WriteLine("Enter a date in the format dd/mm/yyyy, for example 15/12/2026.");
         }
     }
 
-    public static bool LeerSiNo(string mensaje)
+    public static bool ReadYesNo(string prompt)
     {
         while (true)
         {
-            Console.Write($"{mensaje} (s/n): ");
-            string respuesta = LeerLinea().ToLowerInvariant();
+            Console.Write($"{prompt} (y/n): ");
+            string answer = ReadLine().ToLowerInvariant();
 
-            if (respuesta == "s")
+            if (answer == "y")
             {
                 return true;
             }
 
-            if (respuesta == "n")
+            if (answer == "n")
             {
                 return false;
             }
 
-            Console.WriteLine("Respondé s o n.");
+            Console.WriteLine("Answer y or n.");
         }
     }
 
-    public static string LeerLinea()
+    public static string ReadLine()
     {
         return (Console.ReadLine() ?? "").Trim();
     }
