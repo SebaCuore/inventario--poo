@@ -7,70 +7,70 @@ public class InMemoryProductRepositoryTests
     private readonly IProductRepository repository = new InMemoryProductRepository();
 
     [Fact]
-    public void GetAll_EmptyRepository_ReturnsEmptyList()
+    public async Task GetAll_EmptyRepository_ReturnsEmptyList()
     {
-        Assert.Empty(repository.GetAll());
+        Assert.Empty(await repository.GetAllAsync());
     }
 
     [Fact]
-    public void Add_NewProduct_StoresIt()
+    public async Task Add_NewProduct_StoresIt()
     {
         var milk = new Product("Milk", 1500m, 10);
 
-        repository.Add(milk);
+        await repository.AddAsync(milk);
 
-        Assert.Same(milk, Assert.Single(repository.GetAll()));
+        Assert.Same(milk, Assert.Single(await repository.GetAllAsync()));
     }
 
     [Fact]
-    public void Add_DuplicateNameIgnoringCase_ThrowsInvalidOperationException()
+    public async Task Add_DuplicateNameIgnoringCase_ThrowsInvalidOperationException()
     {
-        repository.Add(new Product("Milk", 1500m, 10));
+        await repository.AddAsync(new Product("Milk", 1500m, 10));
 
-        Assert.Throws<InvalidOperationException>(() => repository.Add(new Product("milk", 900m, 5)));
-        Assert.Single(repository.GetAll());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => repository.AddAsync(new Product("milk", 900m, 5)));
+        Assert.Single(await repository.GetAllAsync());
     }
 
     [Fact]
-    public void Add_Null_ThrowsArgumentNullException()
+    public async Task Add_Null_ThrowsArgumentNullException()
     {
-        Assert.Throws<ArgumentNullException>(() => repository.Add(null!));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => repository.AddAsync(null!));
     }
 
     [Fact]
-    public void FindByName_ExistingIgnoringCase_ReturnsIt()
+    public async Task FindByName_ExistingIgnoringCase_ReturnsIt()
     {
         var milk = new Product("Milk", 1500m, 10);
-        repository.Add(milk);
+        await repository.AddAsync(milk);
 
-        Assert.Same(milk, repository.FindByName("MILK"));
+        Assert.Same(milk, await repository.FindByNameAsync("MILK"));
     }
 
     [Fact]
-    public void FindByName_NonExistent_ReturnsNull()
+    public async Task FindByName_NonExistent_ReturnsNull()
     {
-        Assert.Null(repository.FindByName("Milk"));
+        Assert.Null(await repository.FindByNameAsync("Milk"));
     }
 
     [Fact]
-    public void Remove_Existing_ReturnsTrueAndRemovesIt()
+    public async Task Remove_Existing_ReturnsTrueAndRemovesIt()
     {
-        repository.Add(new Product("Milk", 1500m, 10));
+        await repository.AddAsync(new Product("Milk", 1500m, 10));
 
-        bool removed = repository.Remove("Milk");
+        bool removed = await repository.RemoveAsync("Milk");
 
         Assert.True(removed);
-        Assert.Empty(repository.GetAll());
+        Assert.Empty(await repository.GetAllAsync());
     }
 
     [Fact]
-    public void Remove_NonExistent_ReturnsFalse()
+    public async Task Remove_NonExistent_ReturnsFalse()
     {
-        repository.Add(new Product("Bread", 800m, 20));
+        await repository.AddAsync(new Product("Bread", 800m, 20));
 
-        bool removed = repository.Remove("Milk");
+        bool removed = await repository.RemoveAsync("Milk");
 
         Assert.False(removed);
-        Assert.NotNull(repository.FindByName("Bread"));
+        Assert.NotNull(await repository.FindByNameAsync("Bread"));
     }
 }

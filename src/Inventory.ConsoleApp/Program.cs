@@ -10,7 +10,7 @@ class Program
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
 
-    static void Main()
+    static async Task Main()
     {
         Console.OutputEncoding = Encoding.UTF8;
         bool exit = false;
@@ -22,16 +22,16 @@ class Program
             switch (ConsoleInput.ReadLine())
             {
                 case "1":
-                    AddProduct();
+                    await AddProduct();
                     break;
                 case "2":
-                    UpdateStock();
+                    await UpdateStock();
                     break;
                 case "3":
-                    ShowProducts();
+                    await ShowProducts();
                     break;
                 case "4":
-                    RemoveProduct();
+                    await RemoveProduct();
                     break;
                 case "5":
                     exit = true;
@@ -55,11 +55,11 @@ class Program
         Console.Write("Choose an option: ");
     }
 
-    static void AddProduct()
+    static async Task AddProduct()
     {
         string name = ConsoleInput.ReadText("Name: ");
 
-        if (repository.FindByName(name) != null)
+        if (await repository.FindByNameAsync(name) != null)
         {
             Console.WriteLine($"A product named \"{name}\" already exists.");
             return;
@@ -72,13 +72,13 @@ class Program
             ? new PerishableProduct(name, price, stock, ConsoleInput.ReadDate("Expiration date (dd/mm/yyyy): "))
             : new Product(name, price, stock);
 
-        repository.Add(product);
+        await repository.AddAsync(product);
         Console.WriteLine($"Product \"{product.Name}\" added.");
     }
 
-    static void UpdateStock()
+    static async Task UpdateStock()
     {
-        Product? product = PromptForExistingProduct();
+        Product? product = await PromptForExistingProduct();
         if (product == null)
         {
             return;
@@ -128,9 +128,9 @@ class Program
         Console.WriteLine($"Restock registered. Current stock: {product.Stock}");
     }
 
-    static void ShowProducts()
+    static async Task ShowProducts()
     {
-        IReadOnlyList<Product> products = repository.GetAll();
+        IReadOnlyList<Product> products = await repository.GetAllAsync();
 
         if (products.Count == 0)
         {
@@ -168,11 +168,11 @@ class Program
         return "";
     }
 
-    static void RemoveProduct()
+    static async Task RemoveProduct()
     {
         string name = ConsoleInput.ReadText("Name of the product to remove: ");
 
-        if (repository.Remove(name))
+        if (await repository.RemoveAsync(name))
         {
             Console.WriteLine($"Product \"{name}\" removed.");
         }
@@ -182,10 +182,10 @@ class Program
         }
     }
 
-    static Product? PromptForExistingProduct()
+    static async Task<Product?> PromptForExistingProduct()
     {
         string name = ConsoleInput.ReadText("Name of the product: ");
-        Product? product = repository.FindByName(name);
+        Product? product = await repository.FindByNameAsync(name);
 
         if (product == null)
         {
