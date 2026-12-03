@@ -1,45 +1,45 @@
-# Inventario con POO y pruebas
+# Inventory with OOP and tests
 
-Aplicación de consola en C# para gestionar el inventario de un comercio: productos comunes y perecederos, ventas, reposiciones y reglas de vencimiento.
+C# console application to manage a shop's inventory: regular and perishable products, sales, restocking and expiration rules.
 
-Proyecto de práctica para consolidar programación orientada a objetos, las bases de C# y las pruebas unitarias con xUnit.
+Practice project to consolidate object-oriented programming, C# fundamentals and unit testing with xUnit.
 
-## Funcionalidades
-- Agregar productos comunes o perecederos, sin nombres repetidos.
-- Registrar ventas y reposiciones de stock.
-- Ver todos los productos con su precio del día y su estado.
-- Eliminar productos.
+## Features
+- Add regular or perishable products, with no duplicate names.
+- Register sales and stock restocking.
+- View all products with today's price and their status.
+- Remove products.
 
-## Reglas de negocio
-- El nombre no puede estar vacío, el precio tiene que ser mayor que 0 y el stock no puede ser negativo.
-- No se puede vender más de lo que hay en stock.
-- Un producto perecedero vencido no se puede vender.
-- Un producto perecedero que vence en 3 días o menos se vende con 30 % de descuento.
+## Business rules
+- The name cannot be empty, the price must be greater than 0 and the stock cannot be negative.
+- You cannot sell more than the available stock.
+- An expired perishable product cannot be sold.
+- A perishable product that expires in 3 days or less is sold with a 30% discount.
 
-## Estructura
-| Proyecto | Contenido |
+## Structure
+| Project | Contents |
 | --- | --- |
-| `src/Inventario.Core` | Clases y reglas: `Producto`, `ProductoPerecedero`, `IRepositorioProductos`, `RepositorioEnMemoria` |
-| `src/Inventario.Consola` | Menú de consola y lectura validada de datos |
-| `tests/Inventario.Tests` | Pruebas unitarias con xUnit |
+| `src/Inventory.Core` | Classes and rules: `Product`, `PerishableProduct`, `IProductRepository`, `InMemoryProductRepository` |
+| `src/Inventory.ConsoleApp` | Console menu and validated input reading |
+| `tests/Inventory.Tests` | Unit tests with xUnit |
 
-## Requisitos
+## Requirements
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
 
-## Cómo usarlo
+## How to use it
 ```bash
-dotnet run --project src/Inventario.Consola
+dotnet run --project src/Inventory.ConsoleApp
 ```
 
-## Cómo correr las pruebas
+## How to run the tests
 ```bash
 dotnet test
 ```
 
-## Decisiones de diseño
-- **Polimorfismo para las reglas de vencimiento:** `ProductoPerecedero` sobrescribe `PuedeVenderse` y `PrecioDeVenta`, y el resto del programa no distingue tipos.
-- **La fecha se pasa como parámetro:** las reglas no leen el reloj, así las pruebas son deterministas. La consola es el único lugar que usa la fecha real.
-- **Repositorio detrás de una interfaz:** se puede reemplazar el almacenamiento en memoria por otro (por ejemplo, un archivo JSON) sin tocar la consola.
+## Design decisions
+- **Polymorphism for expiration rules:** `PerishableProduct` overrides `CanBeSold` and `SalePrice`, and the rest of the program does not distinguish types.
+- **The date is passed as a parameter:** the rules do not read the clock, so tests are deterministic. The console is the only place that uses the real date.
+- **Repository behind an interface:** the in-memory storage can be replaced by another (for example, a JSON file) without touching the console.
 
-## Limitaciones de la v1
-Los datos se guardan en memoria y se pierden al cerrar el programa.
+## v1 limitations
+Data is kept in memory and is lost when the program exits.

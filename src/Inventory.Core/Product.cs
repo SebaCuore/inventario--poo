@@ -1,0 +1,53 @@
+namespace Inventory.Core;
+
+public class Product
+{
+    public string Name { get; }
+    public decimal Price { get; }
+    public int Stock { get; private set; }
+
+    public Product(string name, decimal price, int stock)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(price);
+        ArgumentOutOfRangeException.ThrowIfNegative(stock);
+
+        Name = name.Trim();
+        Price = price;
+        Stock = stock;
+    }
+
+    public virtual bool CanBeSold(DateOnly today)
+    {
+        return true;   
+    }
+
+    public void Sell(int quantity, DateOnly today)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+
+        if (!CanBeSold(today))
+        {
+            throw new InvalidOperationException($"\"{Name}\" cannot be sold.");
+        }
+
+        if (quantity > Stock)
+        {
+            throw new InvalidOperationException($"Insufficient stock: {Stock} units of \"{Name}\".");
+        }
+
+        Stock -= quantity;
+    }
+
+    public void Restock(int quantity)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+
+        Stock += quantity;
+    }
+
+    public virtual decimal SalePrice(DateOnly today)
+    {
+        return Price;
+    }
+}
