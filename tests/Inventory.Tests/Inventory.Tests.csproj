@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Inventario.Core\Inventario.Core.csproj" />
+    <ProjectReference Include="..\..\src\Inventory.Core\Inventory.Core.csproj" />
   </ItemGroup>
 
 </Project>
