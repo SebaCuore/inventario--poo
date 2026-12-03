@@ -52,7 +52,7 @@ public class InMemoryProductRepositoryTests
         Assert.Null(repository.FindByName("Milk"));
     }
 
-        [Fact]
+    [Fact]
     public void Remove_Existing_ReturnsTrueAndRemovesIt()
     {
         repository.Add(new Product("Milk", 1500m, 10));
