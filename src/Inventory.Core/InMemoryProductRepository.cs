@@ -4,11 +4,11 @@ public class InMemoryProductRepository : IProductRepository
 {
     private readonly List<Product> products = new();
 
-    public void Add(Product product)
+    public async Task AddAsync(Product product)
     {
         ArgumentNullException.ThrowIfNull(product);
 
-        if (FindByName(product.Name) != null)
+        if (await FindByNameAsync(product.Name) != null)
         {
             throw new InvalidOperationException($"A product named \"{product.Name}\" already exists.");
         }
@@ -16,7 +16,9 @@ public class InMemoryProductRepository : IProductRepository
         products.Add(product);
     }
 
-    public Product? FindByName(string name)
+    public Task<Product?> FindByNameAsync(string name) => Task.FromResult(Find(name));
+
+    private Product? Find(string name)
     {
         foreach (Product product in products)
         {
@@ -29,14 +31,14 @@ public class InMemoryProductRepository : IProductRepository
         return null;
     }
 
-    public IReadOnlyList<Product> GetAll()
+    public Task<IReadOnlyList<Product>> GetAllAsync()
     {
-        return products.AsReadOnly();
+        return Task.FromResult<IReadOnlyList<Product>>(products.AsReadOnly());
     }
 
-    public bool Remove(string name)
+    public async Task<bool> RemoveAsync(string name)
     {
-        Product? product = FindByName(name);
+        Product? product = await FindByNameAsync(name);
 
         if (product == null)
         {

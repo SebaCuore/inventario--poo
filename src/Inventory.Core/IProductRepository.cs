@@ -2,8 +2,8 @@ namespace Inventory.Core;
 
 public interface IProductRepository
 {
-    void Add(Product product);
-    Product? FindByName(string name);
-    IReadOnlyList<Product> GetAll();
-    bool Remove(string name);
+    Task AddAsync(Product product);
+    Task<Product?> FindByNameAsync(string name);
+    Task<IReadOnlyList<Product>> GetAllAsync();
+    Task<bool> RemoveAsync(string name);
 }
