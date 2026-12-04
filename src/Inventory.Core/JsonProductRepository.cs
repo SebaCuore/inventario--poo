@@ -2,8 +2,8 @@ using System.Text.Json;
 
 namespace Inventory.Core;
 
-// shortcut: not thread-safe, and stock changes made via Product.Sell/Restock are only
-// persisted on the next Add/Remove; add a Save step when callers need that.
+// shortcut: not thread-safe (see issue #28). UpdateAsync cannot roll back a failed save,
+// because Product.Sell/Restock have already changed the object.
 public class JsonProductRepository : IProductRepository
 {
     private readonly string path;
@@ -23,7 +23,16 @@ public class JsonProductRepository : IProductRepository
     {
         await LoadAsync();
         await inner.AddAsync(product);
-        await SaveAsync();
+
+        try
+        {
+            await SaveAsync();
+        }
+        catch
+        {
+            await inner.RemoveAsync(product.Name);
+            throw;
+        }
     }
 
     public async Task<Product?> FindByNameAsync(string name)
@@ -41,14 +50,32 @@ public class JsonProductRepository : IProductRepository
     public async Task<bool> RemoveAsync(string name)
     {
         await LoadAsync();
-        bool removed = await inner.RemoveAsync(name);
+        Product? product = await inner.FindByNameAsync(name);
 
-        if (removed)
+        if (product == null)
+        {
+            return false;
+        }
+
+        await inner.RemoveAsync(name);
+
+        try
         {
             await SaveAsync();
         }
+        catch
+        {
+            await inner.AddAsync(product); // shortcut: re-added at the end, so in-memory order may change; only matters if order is ever shown after a failure
+            throw;
+        }
 
-        return removed;
+        return true;
+    }
+
+    public async Task UpdateAsync(Product product)
+    {
+        await LoadAsync();
+        await SaveAsync();
     }
 
     private async Task LoadAsync()
@@ -64,7 +91,19 @@ public class JsonProductRepository : IProductRepository
 
             if (!string.IsNullOrWhiteSpace(json))
             {
-                foreach (ProductRecord record in JsonSerializer.Deserialize<List<ProductRecord>>(json)!)
+                List<ProductRecord> records;
+
+                try
+                {
+                    records = JsonSerializer.Deserialize<List<ProductRecord>>(json)
+                        ?? throw new InvalidDataException($"Cannot read {path}");
+                }
+                catch (JsonException ex)
+                {
+                    throw new InvalidDataException($"Cannot read {path}", ex);
+                }
+
+                foreach (ProductRecord record in records)
                 {
                     await inner.AddAsync(record.ExpirationDate is DateOnly expiration
                         ? new PerishableProduct(record.Name, record.Price, record.Stock, expiration)

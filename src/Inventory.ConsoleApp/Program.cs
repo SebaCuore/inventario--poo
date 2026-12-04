@@ -90,10 +90,10 @@ class Program
         switch (ConsoleInput.ReadLine())
         {
             case "1":
-                RegisterSale(product);
+                await RegisterSale(product);
                 break;
             case "2":
-                RegisterRestock(product);
+                await RegisterRestock(product);
                 break;
             default:
                 Console.WriteLine("Invalid type. Choose 1 or 2.");
@@ -101,7 +101,7 @@ class Program
         }
     }
 
-    static void RegisterSale(Product product)
+    static async Task RegisterSale(Product product)
     {
         int quantity = ConsoleInput.ReadInteger("Quantity sold: ", 1);
         DateOnly today = Today;
@@ -116,15 +116,17 @@ class Program
             return;
         }
 
+        await repository.UpdateAsync(product);
         decimal unitPrice = product.SalePrice(today);
         Console.WriteLine($"Sale registered: {quantity} x ${unitPrice:N2} = ${unitPrice * quantity:N2}. Current stock: {product.Stock}");
     }
 
-    static void RegisterRestock(Product product)
+    static async Task RegisterRestock(Product product)
     {
         int quantity = ConsoleInput.ReadInteger("Quantity restocked: ", 1);
 
         product.Restock(quantity);
+        await repository.UpdateAsync(product);
         Console.WriteLine($"Restock registered. Current stock: {product.Stock}");
     }
 
