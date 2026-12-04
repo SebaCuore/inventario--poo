@@ -11,9 +11,9 @@
 - Touch only what the task needs. Do not refactor or "improve" unrelated code; mention it at the end instead.
 
 ## Explanations
-- When I ask for an explanation, answer first in Spanish, then repeat it in simple English (short sentences, common words, B1 level).
+- When you explain something or report on finished work, write it first in English (B2 level), then the full version in Spanish.
+- Write them as two separate blocks, with an "English" heading and a "Español" heading. Never mix both languages sentence by sentence.
 - Keep code, commands and technical terms in English in both versions.
-
 ## Agent skills
 
 ### Issue tracker

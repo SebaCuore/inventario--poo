@@ -6,7 +6,11 @@ public class JsonProductRepositoryTests : IDisposable
 {
     private readonly string path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.json");
 
-    public void Dispose() => File.Delete(path);
+    public void Dispose()
+    {
+        File.Delete(path);
+        File.Delete(path + ".tmp");
+    }
 
     [Fact]
     public async Task Load_MissingFile_YieldsEmptyRepository()
@@ -48,6 +52,98 @@ public class JsonProductRepositoryTests : IDisposable
 
         Assert.Empty(await new JsonProductRepository(path).GetAllAsync());
     }
+
+    [Fact]
+    public async Task FreshInstance_SeesStockAfterSellAndUpdate()
+    {
+        var first = new JsonProductRepository(path);
+        var rice = new Product("Rice", 1200m, 7);
+        await first.AddAsync(rice);
+        rice.Sell(3, new DateOnly(2030, 1, 1));
+        await first.UpdateAsync(rice);
+
+        var loaded = await new JsonProductRepository(path).FindByNameAsync("Rice");
+
+        Assert.Equal(4, loaded!.Stock);
+    }
+
+    [Fact]
+    public async Task FreshInstance_SeesStockAfterRestockAndUpdate()
+    {
+        var first = new JsonProductRepository(path);
+        var rice = new Product("Rice", 1200m, 7);
+        await first.AddAsync(rice);
+        rice.Restock(5);
+        await first.UpdateAsync(rice);
+
+        var loaded = await new JsonProductRepository(path).FindByNameAsync("Rice");
+
+        Assert.Equal(12, loaded!.Stock);
+    }
+
+    [Fact]
+    public async Task Update_ProductNotStoredInRepository_Throws()
+    {
+        var repository = new JsonProductRepository(path);
+        await repository.AddAsync(new Product("Rice", 1200m, 7));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => repository.UpdateAsync(new Product("Rice", 1200m, 7)));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => repository.UpdateAsync(new Product("Beans", 900m, 1)));
+    }
+
+    [Fact]
+    public async Task Save_LeavesNoTempFileBehind()
+    {
+        await new JsonProductRepository(path).AddAsync(new Product("Rice", 1200m, 7));
+
+        Assert.True(File.Exists(path));
+        Assert.False(File.Exists(path + ".tmp"));
+    }
+
+    [Fact]
+    public async Task Add_WhenSaveFails_ThrowsAndLeavesRepositoryUnchanged()
+    {
+        var repository = new JsonProductRepository(UnwritablePath);
+
+        await Assert.ThrowsAsync<DirectoryNotFoundException>(() => repository.AddAsync(new Product("Rice", 1200m, 7)));
+
+        Assert.Empty(await repository.GetAllAsync());
+    }
+
+    [Fact]
+    public async Task Remove_WhenSaveFails_ThrowsAndKeepsProduct()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        Directory.CreateDirectory(folder);
+        string filePath = Path.Combine(folder, "products.json");
+        var repository = new JsonProductRepository(filePath);
+        await repository.AddAsync(new Product("Rice", 1200m, 7));
+        Directory.Delete(folder, true);
+
+        await Assert.ThrowsAsync<DirectoryNotFoundException>(() => repository.RemoveAsync("Rice"));
+
+        Assert.Single(await repository.GetAllAsync());
+    }
+
+    [Fact]
+    public async Task Load_InvalidJson_ThrowsInvalidDataExceptionNamingTheFile()
+    {
+        await File.WriteAllTextAsync(path, "not json");
+
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => new JsonProductRepository(path).GetAllAsync());
+
+        Assert.Contains(path, error.Message);
+    }
+
+    [Fact]
+    public async Task Load_NullJson_ThrowsInvalidDataException()
+    {
+        await File.WriteAllTextAsync(path, "null");
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => new JsonProductRepository(path).GetAllAsync());
+    }
+
+    private static string UnwritablePath => Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "products.json");
 
     [Fact]
     public async Task Add_DuplicateName_ThrowsAndLeavesFileUnchanged()

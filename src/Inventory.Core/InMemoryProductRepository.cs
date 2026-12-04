@@ -36,6 +36,9 @@ public class InMemoryProductRepository : IProductRepository
         return Task.FromResult<IReadOnlyList<Product>>(products.AsReadOnly());
     }
 
+    // Products are shared by reference, so there is nothing to persist.
+    public Task UpdateAsync(Product product) => Task.CompletedTask;
+
     public async Task<bool> RemoveAsync(string name)
     {
         Product? product = await FindByNameAsync(name);
