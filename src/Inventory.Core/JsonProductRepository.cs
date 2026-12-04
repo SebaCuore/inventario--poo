@@ -75,6 +75,12 @@ public class JsonProductRepository : IProductRepository
     public async Task UpdateAsync(Product product)
     {
         await LoadAsync();
+
+        if (!ReferenceEquals(await inner.FindByNameAsync(product.Name), product))
+        {
+            throw new InvalidOperationException($"Product \"{product.Name}\" is not stored in this repository.");
+        }
+
         await SaveAsync();
     }
 
@@ -120,6 +126,9 @@ public class JsonProductRepository : IProductRepository
         IEnumerable<ProductRecord> records = (await inner.GetAllAsync()).Select(p =>
             new ProductRecord(p.Name, p.Price, p.Stock, (p as PerishableProduct)?.ExpirationDate));
 
-        await File.WriteAllTextAsync(path, JsonSerializer.Serialize(records));
+        // Write to a temp file first so a failed write never leaves a truncated data file.
+        string tmp = path + ".tmp";
+        await File.WriteAllTextAsync(tmp, JsonSerializer.Serialize(records));
+        File.Move(tmp, path, overwrite: true);
     }
 }

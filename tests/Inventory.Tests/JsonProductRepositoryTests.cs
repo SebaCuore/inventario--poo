@@ -6,7 +6,11 @@ public class JsonProductRepositoryTests : IDisposable
 {
     private readonly string path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.json");
 
-    public void Dispose() => File.Delete(path);
+    public void Dispose()
+    {
+        File.Delete(path);
+        File.Delete(path + ".tmp");
+    }
 
     [Fact]
     public async Task Load_MissingFile_YieldsEmptyRepository()
@@ -75,6 +79,25 @@ public class JsonProductRepositoryTests : IDisposable
         var loaded = await new JsonProductRepository(path).FindByNameAsync("Rice");
 
         Assert.Equal(12, loaded!.Stock);
+    }
+
+    [Fact]
+    public async Task Update_ProductNotStoredInRepository_Throws()
+    {
+        var repository = new JsonProductRepository(path);
+        await repository.AddAsync(new Product("Rice", 1200m, 7));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => repository.UpdateAsync(new Product("Rice", 1200m, 7)));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => repository.UpdateAsync(new Product("Beans", 900m, 1)));
+    }
+
+    [Fact]
+    public async Task Save_LeavesNoTempFileBehind()
+    {
+        await new JsonProductRepository(path).AddAsync(new Product("Rice", 1200m, 7));
+
+        Assert.True(File.Exists(path));
+        Assert.False(File.Exists(path + ".tmp"));
     }
 
     [Fact]
