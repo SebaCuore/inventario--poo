@@ -109,11 +109,39 @@ public class JsonProductRepository : IProductRepository
                     throw new InvalidDataException($"Cannot read {path}", ex);
                 }
 
-                foreach (ProductRecord record in records)
+                // Validate everything first so a bad record never leaves a half-filled repository.
+                var products = new List<Product>();
+                var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                try
                 {
-                    await inner.AddAsync(record.ExpirationDate is DateOnly expiration
-                        ? new PerishableProduct(record.Name, record.Price, record.Stock, expiration)
-                        : new Product(record.Name, record.Price, record.Stock));
+                    foreach (ProductRecord? record in records)
+                    {
+                        if (record == null)
+                        {
+                            throw new InvalidDataException($"Cannot read {path}");
+                        }
+
+                        Product product = record.ExpirationDate is DateOnly expiration
+                            ? new PerishableProduct(record.Name, record.Price, record.Stock, expiration)
+                            : new Product(record.Name, record.Price, record.Stock);
+
+                        if (!names.Add(product.Name))
+                        {
+                            throw new InvalidDataException($"Cannot read {path}");
+                        }
+
+                        products.Add(product);
+                    }
+                }
+                catch (ArgumentException ex)
+                {
+                    throw new InvalidDataException($"Cannot read {path}", ex);
+                }
+
+                foreach (Product product in products)
+                {
+                    await inner.AddAsync(product);
                 }
             }
         }
