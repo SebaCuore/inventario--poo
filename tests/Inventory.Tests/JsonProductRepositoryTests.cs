@@ -143,6 +143,48 @@ public class JsonProductRepositoryTests : IDisposable
         await Assert.ThrowsAsync<InvalidDataException>(() => new JsonProductRepository(path).GetAllAsync());
     }
 
+    [Fact]
+    public async Task Load_InvalidRecord_ThrowsInvalidDataExceptionAndFailsTheSameWayTwice()
+    {
+        await File.WriteAllTextAsync(path,
+            """[{"Name":"Rice","Price":1200,"Stock":7},{"Name":"Beans","Price":0,"Stock":1}]""");
+        var repository = new JsonProductRepository(path);
+
+        var first = await Assert.ThrowsAsync<InvalidDataException>(() => repository.GetAllAsync());
+        var second = await Assert.ThrowsAsync<InvalidDataException>(() => repository.GetAllAsync());
+
+        Assert.Contains(path, first.Message);
+        Assert.IsType<ArgumentException>(first.InnerException, exactMatch: false);
+        Assert.Contains(path, second.Message);
+    }
+
+    [Fact]
+    public async Task Load_NullElement_ThrowsInvalidDataExceptionNamingTheFile()
+    {
+        await File.WriteAllTextAsync(path, "[null]");
+        var repository = new JsonProductRepository(path);
+
+        var first = await Assert.ThrowsAsync<InvalidDataException>(() => repository.GetAllAsync());
+        var second = await Assert.ThrowsAsync<InvalidDataException>(() => repository.GetAllAsync());
+
+        Assert.Contains(path, first.Message);
+        Assert.Contains(path, second.Message);
+    }
+
+    [Fact]
+    public async Task Load_DuplicateNames_ThrowsInvalidDataExceptionNamingTheFile()
+    {
+        await File.WriteAllTextAsync(path,
+            """[{"Name":"Rice","Price":1,"Stock":1},{"Name":"RICE","Price":2,"Stock":2}]""");
+        var repository = new JsonProductRepository(path);
+
+        var first = await Assert.ThrowsAsync<InvalidDataException>(() => repository.GetAllAsync());
+        var second = await Assert.ThrowsAsync<InvalidDataException>(() => repository.GetAllAsync());
+
+        Assert.Contains(path, first.Message);
+        Assert.Contains(path, second.Message);
+    }
+
     private static string UnwritablePath => Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "products.json");
 
     [Fact]
