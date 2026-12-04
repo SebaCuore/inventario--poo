@@ -1,3 +1,19 @@
+# inventory-system
+
+## Project
+- .NET 10 solution: src/Inventory.Core (rules), src/Inventory.ConsoleApp (console), tests/Inventory.Tests (xUnit).
+- Verify with `dotnet build` and `dotnet test`.
+- Everything in Git and GitHub is in English.
+
+## Rules for the agent
+- Before coding, state your assumptions. If something is unclear, or the issue could be read in more than one way, ask before deciding.
+- If you choose a different approach than the one in the issue, the plan or the spike, say so and explain why before implementing it.
+- Touch only what the task needs. Do not refactor or "improve" unrelated code; mention it at the end instead.
+
+## Explanations
+- When I ask for an explanation, answer first in Spanish, then repeat it in simple English (short sentences, common words, B1 level).
+- Keep code, commands and technical terms in English in both versions.
+
 ## Agent skills
 
 ### Issue tracker
