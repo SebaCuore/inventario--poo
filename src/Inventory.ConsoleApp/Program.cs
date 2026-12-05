@@ -6,7 +6,7 @@ namespace Inventory.ConsoleApp;
 
 class Program
 {
-    private static readonly IProductRepository repository = new InMemoryProductRepository();
+    private static readonly IProductRepository repository = new JsonProductRepository("products.json");
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
 
@@ -19,26 +19,33 @@ class Program
         {
             ShowMenu();
 
-            switch (ConsoleInput.ReadLine())
+            try
             {
-                case "1":
-                    await AddProduct();
-                    break;
-                case "2":
-                    await UpdateStock();
-                    break;
-                case "3":
-                    await ShowProducts();
-                    break;
-                case "4":
-                    await RemoveProduct();
-                    break;
-                case "5":
-                    exit = true;
-                    break;
-                default:
-                    Console.WriteLine("Invalid option. Choose a number from 1 to 5.");
-                    break;
+                switch (ConsoleInput.ReadLine())
+                {
+                    case "1":
+                        await AddProduct();
+                        break;
+                    case "2":
+                        await UpdateStock();
+                        break;
+                    case "3":
+                        await ShowProducts();
+                        break;
+                    case "4":
+                        await RemoveProduct();
+                        break;
+                    case "5":
+                        exit = true;
+                        break;
+                    default:
+                        Console.WriteLine("Invalid option. Choose a number from 1 to 5.");
+                        break;
+                }
+            }
+            catch (Exception error) when (error is InvalidDataException or IOException or UnauthorizedAccessException)
+            {
+                Console.WriteLine($"Storage error: {error.Message}");
             }
         }
     }
