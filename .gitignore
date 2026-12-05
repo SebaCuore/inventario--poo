@@ -425,3 +425,7 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Inventory data file created by the console app
+products.json
+products.json.tmp
